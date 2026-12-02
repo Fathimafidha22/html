@@ -34,6 +34,10 @@
     <input type="password" name="password">
     <br><br>
 
+    Confirm Password:
+    <input type="password" name="confirm_password">
+    <br><br>
+
     <input type="submit" name="submit" value="Register">
 
 </form>
@@ -48,8 +52,10 @@ if(isset($_POST['submit']))
     $email = $_POST['email'];
     $address = $_POST['address'];
     $password = $_POST['password'];
+    $confirm_password = $_POST['confirm_password'];
 
     $errors = [];
+
     if(empty($name))
     {
         $errors[] = "Name is required";
@@ -68,7 +74,7 @@ if(isset($_POST['submit']))
         $errors[] = "Invalid age";
     }
 
-    // Phone number validation
+  
     if(empty($phone))
     {
         $errors[] = "Phone number is required";
@@ -88,18 +94,44 @@ if(isset($_POST['submit']))
         $errors[] = "Please enter a valid Gmail address";
     }
 
+    
     if(empty($address))
     {
         $errors[] = "Address is required";
     }
+
     if(empty($password))
     {
         $errors[] = "Password is required";
     }
-    elseif(strlen($password) < 8)
+    else
     {
-        $errors[] = "Password must contain at least 8 characters";
+        if(strlen($password) < 8)
+        {
+            $errors[] = "Password must contain at least 8 characters";
+        }
+
+        if(!preg_match("/[A-Z]/", $password))
+        {
+            $errors[] = "Password must contain at least one capital letter";
+        }
+
+        if(!preg_match("/[^a-zA-Z0-9]/", $password))
+        {
+            $errors[] = "Password must contain at least one special character";
+        }
     }
+
+    if(empty($confirm_password))
+    {
+        $errors[] = "Confirm Password is required";
+    }
+    elseif($password !== $confirm_password)
+    {
+        $errors[] = "Passwords do not match";
+    }
+
+
     if(!empty($errors))
     {
         $message = implode("\n", $errors);
